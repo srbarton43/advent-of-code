@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 use nom::{IResult, Parser, character::complete::none_of, multi::many1};
 
 #[repr(usize)]
@@ -31,8 +33,12 @@ fn update_distance(location: usize, instruction: Color, total_distance: usize) -
     } else {
         new_loc - location
     };
-    dbg!(location, instruction, new_loc, dist);
     (new_loc, total_distance + dist)
+}
+
+fn reorder_instructions(mut instructions: Vec<Color>) -> Vec<Color> {
+    instructions.sort_unstable_by_key(|&c| (c != Color::R, Reverse(c as u8)));
+    instructions
 }
 
 pub fn part1(input: &str) -> Result<usize, nom::Err<nom::error::Error<&str>>> {
@@ -46,8 +52,16 @@ pub fn part1(input: &str) -> Result<usize, nom::Err<nom::error::Error<&str>>> {
 }
 
 pub fn part2(input: &str) -> Result<usize, nom::Err<nom::error::Error<&str>>> {
-    todo!()
+    let (_, instructions) = parse_input(input)?;
+    let reordered_instr = reorder_instructions(instructions);
+    let (_, distance) = reordered_instr
+        .iter()
+        .fold((0, 0), |(location, distance), instr| {
+            update_distance(location, *instr, distance)
+        });
+    Ok(distance)
 }
+
 
 #[cfg(test)]
 mod tests {
@@ -69,9 +83,18 @@ mod tests {
         dbg!(EX_INPUT_3);
         assert_eq!(part1(EX_INPUT_3), Ok(35));
     }
+    
+    const EX_INPUT_4: &str = r"rybryb";
+    const EX_INPUT_5: &str = r"vrvbvg";
+    const EX_INPUT_6: &str = r"groovyyoyo";
 
     #[test]
     fn part2_ex() {
-        //assert_eq!(part2(EX_INPUT), Ok(193050));
+        dbg!(EX_INPUT_4);
+        assert_eq!(part2(EX_INPUT_4), Ok(32));
+        dbg!(EX_INPUT_5);
+        assert_eq!(part2(EX_INPUT_5), Ok(33));
+        dbg!(EX_INPUT_6);
+        assert_eq!(part2(EX_INPUT_6), Ok(55));
     }
 }
