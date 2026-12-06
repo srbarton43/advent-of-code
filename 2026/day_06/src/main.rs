@@ -9,6 +9,10 @@ fn main() {
     println!("The output for Part 1 is: {sol}");
 
     println!("Testing part 2");
-    let sol = part2(&input).unwrap();
+    let id1 = (47,30);
+    let id2 = (29,59);
+    let id3 = (56,35);
+    let target = 2026;
+    let sol = part2(&input, id1, id2, id3, target).unwrap();
     println!("The output for Part 2 is: {sol}");
 }
