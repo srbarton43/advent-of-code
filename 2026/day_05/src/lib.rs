@@ -75,9 +75,21 @@ pub fn part1(input: &str) -> Result<usize, nom::Err<nom::error::Error<&str>>> {
 }
 
 pub fn part2(input: &str) -> Result<usize, nom::Err<nom::error::Error<&str>>> {
-    let (_, grid) = parse_input(input)?;
+    let (_, buttons) = parse_input(input)?;
+    let mut reached: HashSet<usize> = HashSet::new();
+    let mut stack = vec![0];
+    while !stack.is_empty() {
+        let current_val = stack.pop().unwrap();
+        reached.insert(current_val);
+        for button in &buttons {
+            let new_value = press(*button, current_val);
+            if new_value < 10000 && reached.insert(new_value) {
+                stack.push(new_value);
+            }
+        }
+    }
 
-    todo!()
+    Ok(reached.into_iter().sum())
 }
 
 #[cfg(test)]
